@@ -15,10 +15,7 @@ dynamic = ["version"]
 readme = {file = "README.md", content-type = "text/markdown"}
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
-authors = [
-    {name = "Dale Gaines II", email = "dalegainesii@gmail.com"},
-    {name = "Yi Xia"},
-]
+authors = [{name = "Dale Gaines II"}, {name = "Yi Xia"}]
 maintainers = [{name = "Dale Gaines II", email = "dalegainesii@gmail.com"}]
 keywords = ["phonons", "thermal conductivity", "wigner transport", "phonopy", "shengbte"]
 requires-python = ">=3.11"
