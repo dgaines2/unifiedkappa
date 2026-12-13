@@ -262,15 +262,12 @@ class UnifiedkappaManager:
 
                 output_filename = f"{filename_prefix}.dat"
                 vprint(f"Writing to {output_filename}", verbose)
-                with open(output_filename, "w+") as fw:
-                    for kappa_matrix in [kappaD, kappaOD, kappaF]:
-                        kappa_matrix = np.round(
-                            kappa_matrix.flatten(),
-                            decimals=8,
-                        )
-                        fw.write(
-                            "".join([f"{num:>14.8f}" for num in kappa_matrix]) + "\n"
-                        )
+                title = (
+                    f"Minikappa (W/m/K), T = {temperature:g} K, tau_factor = {tau_factor}"
+                )
+                _write_kappa_file(
+                    output_filename, kappaD, kappaOD, kappaF, title, width=14
+                )
                 kappaD_scalar = np.mean(np.diag(kappaD))
                 kappaOD_scalar = np.mean(np.diag(kappaOD))
                 kappaF_scalar = np.mean(np.diag(kappaF))
@@ -337,13 +334,8 @@ class UnifiedkappaManager:
 
             output_filename = f"{filename_prefix}.dat"
             vprint(f"Writing to {output_filename}", verbose)
-            with open(output_filename, "w+") as fw:
-                for kappa_matrix in [kappaD, kappaOD, kappaF]:
-                    kappa_matrix = np.round(
-                        kappa_matrix.flatten(),
-                        decimals=8,
-                    )
-                    fw.write("".join([f"{num:>15.8f}" for num in kappa_matrix]) + "\n")
+            title = f"Unified kappa (W/m/K), T = {temperature:g} K"
+            _write_kappa_file(output_filename, kappaD, kappaOD, kappaF, title, width=15)
             kappaD_scalar = np.mean(np.diag(kappaD))
             kappaOD_scalar = np.mean(np.diag(kappaOD))
             kappaF_scalar = np.mean(np.diag(kappaF))
@@ -424,6 +416,23 @@ class UnifiedkappaManager:
             is_symmetry=False,
         )
         return cls(phonon, mesh=sbte.ngrid, shengbte_dir=shengbte_dir, **kwargs)
+
+
+def _write_kappa_file(fpath, kappaD, kappaOD, kappaF, title, width):
+    """
+    Write the diagonal, off-diagonal, and total kappa tensors, one flattened 3x3
+    tensor per row. Everything but the numbers is a "#" comment (including the row
+    labels, which is why they come last), so np.loadtxt returns a 3x9 array, as for
+    files written before the header was added.
+    """
+    columns = "".join(f"{a + b:>{width}}" for a in "xyz" for b in "xyz")
+    with open(fpath, "w") as fw:
+        fw.write(f"# {title}\n")
+        fw.write("# K_P: diagonal (Peierls), K_C: off-diagonal (coherence), K_T: total\n")
+        fw.write(f"#{columns[1:]}\n")
+        for label, kappa in [("K_P", kappaD), ("K_C", kappaOD), ("K_T", kappaF)]:
+            row = "".join(f"{num:>{width}.8f}" for num in np.round(kappa.flatten(), 8))
+            fw.write(f"{row}  # {label}\n")
 
 
 def read_minikappa_file(fpath, verbose=False):

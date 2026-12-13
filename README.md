@@ -79,7 +79,7 @@ make_kappa_histogram_plots(
 See [`examples/`](examples/README.md) for runnable NaCl examples of all of the above.
 * Minikappa outputs (`minikappa-{T}-{tau_factor}.dat`) are saved in the base ShengBTE (or phonopy) directory as they're based on only harmonic properties
 * Unifiedkappa outputs (`T{T}K/unifiedkappa.dat`) are saved in each ShengBTE temperature directory as they're based on anharmonic phonon scattering rates
-* Each output file holds three flattened 3x3 tensors in W/m/K: diagonal, off-diagonal, and total
+* Each output file holds three flattened 3x3 tensors in W/m/K, one per row: diagonal (`K_P`), off-diagonal (`K_C`), and total (`K_T`). The header and row labels are `#` comments, so `np.loadtxt` returns just the numbers
 * Note that in order to read scattering rates produced by ShengBTE, you must explicitly specify `onlyharmonic=.FALSE.` in the `CONTROL` file
 
 ## Testing

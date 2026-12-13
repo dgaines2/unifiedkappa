@@ -32,7 +32,7 @@ Harmonic inputs only (`POSCAR-prim`, `FORCE_CONSTANTS`). `run.py` uses `Unifiedk
 The diagonal part lies on the nu_i = nu_j line. The off-diagonal part spreads to pairs of modes with different frequencies, with a Lorentzian weight that falls off once their frequency difference exceeds their combined linewidth; it is broader for minikappa, whose linewidths are larger. The surface is interpolated (cubic, 8x) from the bin centers, and regions below 0.2% of the maximum are left empty. The figures are saved without a creation date, so rerunning `plot.py` leaves them unchanged unless the plots change. The histograms are not symmetrized, unlike the tensors in the `.dat` files, so for cubic NaCl the `.dat` kappa_xx is the mean of the xx, yy, and zz histogram sums.
 
 ## Output format
-Each `.dat` file has three rows, each a flattened 3x3 tensor in W/m/K: the diagonal (Peierls) part, the off-diagonal (coherence) part, and the total. Read them with `unifiedkappa.read_minikappa_file`.
+Each `.dat` file has three rows, each a flattened 3x3 tensor in W/m/K: the diagonal (Peierls) part `K_P`, the off-diagonal (coherence) part `K_C`, and the total `K_T`. The header and row labels are `#` comments. Read them with `unifiedkappa.read_minikappa_file` or `np.loadtxt(path).reshape(3, 3, 3)`, which also work on files from unifiedkappa 0.1.3 and earlier, which have no comments.
 
 Each histogram `.txt` file is an `n_histogram_bins` x `n_histogram_bins` array in W/m/K whose header gives the bin width `delta_freq` (rad/ps): row i and column j are the frequency bins of the two modes, bin n spanning [n, n+1) x `delta_freq`. Read them with `unifiedkappa.plotting.read_kappa_histogram`.
 
