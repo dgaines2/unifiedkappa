@@ -70,12 +70,18 @@ def test_histograms_shengbte_example(shengbte_run, shengbte_example_dir, prefix)
     workdir, _, _ = shengbte_run
     kappa = np.loadtxt(shengbte_example_dir / f"{prefix}.dat").reshape(3, 3, 3)
     for row, part in enumerate(["d", "od"]):
+        # On the Gamma-X line the [1, 2, 3] derivative doesn't split the degenerate
+        # transverse modes, so their basis is arbitrary and changes with the LAPACK
+        # build. ShengBTE's rates differ between those modes, so the off-diagonal
+        # unified kappa bins depend on that basis (by up to ~5e-7 W/m/K).
+        basis_dependent = part == "od" and prefix == "T300K/unifiedkappa"
+        atol = ATOL if basis_dependent else 1e-12
         sums = []
         for direction in ["xx", "yy", "zz"]:
             name = f"{prefix}-{part}_{direction}.txt"
             ref = np.loadtxt(shengbte_example_dir / name)
             out = np.loadtxt(workdir / name)
-            np.testing.assert_allclose(out, ref, rtol=1e-6, atol=1e-12)
+            np.testing.assert_allclose(out, ref, rtol=1e-6, atol=atol)
             sums.append(out.sum())
         # histograms are unsymmetrized; for cubic NaCl their mean is the .dat value
         assert np.mean(sums) == pytest.approx(kappa[row, 0, 0], abs=ATOL)
